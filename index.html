@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zano Block Breaker — Privacy Shield Arcade & @alias GameFi</title>
+  <style>
+    :root {
+      --bg: #060a13;
+      --panel: #0d1526;
+      --panel-2: #131f38;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --gold: #f59e0b;
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(129, 140, 248, 0.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 21, 38, 0.88);
+      backdrop-filter: blur(10px);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #050811;
+      font-size: 1.15rem;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input, button {
+      font-family: inherit;
+      font-size: 0.84rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: #1a2947;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811;
+      border: none;
+    }
+
+    main {
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 22px 64px;
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hud-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .hud-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .hud-val {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #050912;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay p {
+      max-width: 440px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .controls-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .powerup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+    }
+
+    .pu-badge {
+      min-width: 74px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.7rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      color: #050811;
+    }
+
+    .leaderboard {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .lb-alias {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .lb-score {
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    /* Fixed bottom-right attribution badge */
+    .powered-badge {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(13, 21, 38, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .powered-badge:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .powered-badge span {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">Z</div>
+      <div>
+        <h1>Zano Block Breaker</h1>
+        <p>Shatter surveillance blocks, collect $ZANO &amp; Zarcanum power-ups</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <input id="aliasInput" type="text" placeholder="Your @alias (e.g. @zano_hero)" maxlength="22" />
+      <button id="saveAliasBtn">Set @alias</button>
+      <button id="soundBtn">Sound: ON</button>
+      <button id="restartBtn" class="primary">New Game</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="hud">
+        <div class="hud-box">
+          <div class="hud-label">Score</div>
+          <div class="hud-val" id="hudScore">0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Level</div>
+          <div class="hud-val" id="hudLevel">1</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Shields</div>
+          <div class="hud-val" id="hudLives">3</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Combo</div>
+          <div class="hud-val" id="hudCombo">1.0x</div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        <div class="overlay" id="overlay">
+          <h2 id="overlayTitle">Zano Privacy Shield</h2>
+          <p id="overlayDesc">
+            Break through tracking firewalls using your Zano Privacy Paddle. Catch falling $ZANO, Zarcanum, and Stealth capsules to boost your score!
+          </p>
+          <button id="startBtn" class="primary" style="padding:10px 22px;font-size:0.95rem;">Start Mission</button>
+        </div>
+      </div>
+
+      <div class="controls-hint">
+        <span>Controls: Move Mouse / Touch Drag or Left &amp; Right Arrow Keys (A / D)</span>
+        <span id="activeEffects">Active Buffs: None</span>
+      </div>
+    </section>
+
+    <aside class="side-col">
+      <section class="card">
+        <div class="card-title">Zano Ecosystem Power-Ups</div>
+        <div class="card-sub">Dropped randomly when breaking reinforced blocks</div>
+        <div class="powerup-list">
+          <div class="pu-item">
+            <span class="pu-badge" style="background:#f59e0b;">$ZANO</span>
+            <span><strong>Hidden Reward:</strong> Instantly adds +250 bonus points &amp; increases combo.</span>
+          </div>
+          <div class="pu-item">
+            <span class="pu-badge" style="background:#22c55e;">ZARCANUM</span>
+            <span><strong>PoS Multi-Ball:</strong> Splits active orb into 3 shielded balls.</span>
+          </div>
+          <div class="pu-item">
+            <span class="pu-badge" style="background:#38bdf8;">SHIELD</span>
+            <span><strong>Wide Firewall:</strong> Expands paddle width for 14 seconds.</span>
+          </div>
+          <div class="pu-item">
+            <span class="pu-badge" style="background:#a855f7;color:#fff;">STEALTH</span>
+            <span><strong>Piercing Orb:</strong> Cuts straight through blocks for 9 seconds.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">@alias High Scores</div>
+        <div class="card-sub">Local leaderboard saved in your browser</div>
+        <div class="leaderboard" id="leaderboard"></div>
+      </section>
+    </aside>
+  </main>
+
+  <a
+    class="powered-badge"
+    href="https://x.com/kml_gzl"
+    target="_blank"
+    rel="noopener noreferrer"
+    title="Visit @kml_gzl on X"
+  >
+    powered by <span>@kml_gzl</span>
+  </a>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Simple retro Web Audio synthesizer
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.07, type = "triangle", gainVal = 0.06) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    const state = {
+      running: false,
+      score: 0,
+      level: 1,
+      lives: 3,
+      combo: 1,
+      alias: localStorage.getItem("zano_bb_alias") || "@guest_zano",
+      paddle: { x: 340, y: 462, baseW: 120, w: 120, h: 14, speed: 9 },
+      balls: [],
+      bricks: [],
+      powerups: [],
+      particles: [],
+      keys: { left: false, right: false },
+      buffs: { wideUntil: 0, stealthUntil: 0 }
+    };
+
+    document.getElementById("aliasInput").value = state.alias;
+
+    const POWERUP_TYPES = [
+      { type: "ZANO", label: "$ZANO", color: "#f59e0b" },
+      { type: "ZARCANUM", label: "ZARCANUM", color: "#22c55e" },
+      { type: "SHIELD", label: "SHIELD", color: "#38bdf8" },
+      { type: "STEALTH", label: "STEALTH", color: "#a855f7" }
+    ];
+
+    function resetBalls() {
+      const speed = 4.6 + Math.min(state.level * 0.35, 2.5);
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+      state.balls = [
+        {
+          x: state.paddle.x + state.paddle.w / 2,
+          y: state.paddle.y - 12,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 8
+        }
+      ];
+    }
+
+    function buildLevel(lvl) {
+      state.bricks = [];
+      const rows = Math.min(4 + lvl, 8);
+      const cols = 10;
+      const pad = 8;
+      const offsetTop = 48;
+      const offsetLeft = 28;
+      const brickW = (canvas.width - offsetLeft * 2 - pad * (cols - 1)) / cols;
+      const brickH = 22;
+
+      const palette = ["#38bdf8", "#818cf8", "#22c55e", "#f59e0b", "#ec4899"];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          // Leave occasional strategic gaps on higher levels
+          if (lvl > 1 && (r + c + lvl) % 11 === 0) continue;
+          const hp = r === 0 && lvl >= 2 ? 2 : 1;
+          state.bricks.push({
+            x: offsetLeft + c * (brickW + pad),
+            y: offsetTop + r * (brickH + pad),
+            w: brickW,
+            h: brickH,
+            hp,
+            maxHp: hp,
+            color: palette[(r + lvl - 1) % palette.length]
+          });
+        }
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1 + Math.random() * 3.5;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 24 + Math.random() * 14,
+          color
+        });
+      }
+    }
+
+    function maybeSpawnPowerup(x, y) {
+      if (Math.random() > 0.24) return;
+      const pick = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+      state.powerups.push({
+        x: x - 34,
+        y,
+        w: 68,
+        h: 20,
+        vy: 2.5,
+        ...pick
+      });
+    }
+
+    function applyPowerup(pu) {
+      const now = performance.now();
+      playTone(680, 0.12, "sine", 0.08);
+      if (pu.type === "ZANO") {
+        state.score += 250;
+        state.combo = Math.min(5, +(state.combo + 0.2).toFixed(1));
+      } else if (pu.type === "SHIELD") {
+        state.buffs.wideUntil = now + 14000;
+      } else if (pu.type === "STEALTH") {
+        state.buffs.stealthUntil = now + 9000;
+      } else if (pu.type === "ZARCANUM") {
+        const base = state.balls[0];
+        if (base && state.balls.length < 6) {
+          state.balls.push(
+            { ...base, vx: base.vx * 0.85 - 1.5, vy: -Math.abs(base.vy) },
+            { ...base, vx: base.vx * 0.85 + 1.5, vy: -Math.abs(base.vy) }
+          );
+        }
+      }
+    }
+
+    function saveHighScore() {
+      const key = "zano_bb_scores";
+      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      list.push({
+        alias: state.alias || "@guest_zano",
+        score: state.score,
+        level: state.level,
+        date: new Date().toLocaleDateString()
+      });
+      list.sort((a, b) => b.score - a.score);
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 6)));
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById("leaderboard");
+      const list = JSON.parse(localStorage.getItem("zano_bb_scores") || "[]");
+      container.innerHTML = "";
+      if (list.length === 0) {
+        container.innerHTML = '<div class="card-sub">No runs recorded yet. Complete a mission to post your @alias score!</div>';
+        return;
+      }
+      list.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "lb-row";
+        row.innerHTML = `
+          <span>#${idx + 1} <span class="lb-alias">${item.alias}</span> <small style="color:#64748b;">(Lvl ${item.level})</small></span>
+          <span class="lb-score">${item.score.toLocaleString()}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateHud() {
+      document.getElementById("hudScore").textContent = state.score.toLocaleString();
+      document.getElementById("hudLevel").textContent = state.level;
+      document.getElementById("hudLives").textContent = state.lives;
+      document.getElementById("hudCombo").textContent = state.combo.toFixed(1) + "x";
+
+      const now = performance.now();
+      const buffs = [];
+      if (state.buffs.wideUntil > now) buffs.push("Wide Shield");
+      if (state.buffs.stealthUntil > now) buffs.push("Stealth Piercing");
+      document.getElementById("activeEffects").textContent =
+        "Active Buffs: " + (buffs.length ? buffs.join(" + ") : "None");
+    }
+
+    function showOverlay(title, desc, btnText) {
+      document.getElementById("overlayTitle").textContent = title;
+      document.getElementById("overlayDesc").textContent = desc;
+      document.getElementById("startBtn").textContent = btnText;
+      document.getElementById("overlay").classList.remove("hidden");
+    }
+
+    function hideOverlay() {
+      document.getElementById("overlay").classList.add("hidden");
+    }
+
+    function startNewGame() {
+      state.score = 0;
+      state.level = 1;
+      state.lives = 3;
+      state.combo = 1;
+      state.powerups = [];
+      state.particles = [];
+      state.buffs = { wideUntil: 0, stealthUntil: 0 };
+      state.paddle.w = state.paddle.baseW;
+      state.paddle.x = (canvas.width - state.paddle.w) / 2;
+      buildLevel(1);
+      resetBalls();
+      state.running = true;
+      hideOverlay();
+      updateHud();
+    }
+
+    function update() {
+      if (!state.running) return;
+      const now = performance.now();
+
+      // Paddle buff width
+      const targetW = state.buffs.wideUntil > now ? 175 : state.paddle.baseW;
+      state.paddle.w += (targetW - state.paddle.w) * 0.2;
+
+      if (state.keys.left) state.paddle.x -= state.paddle.speed;
+      if (state.keys.right) state.paddle.x += state.paddle.speed;
+      state.paddle.x = Math.max(8, Math.min(canvas.width - state.paddle.w - 8, state.paddle.x));
+
+      const stealthActive = state.buffs.stealthUntil > now;
+
+      // Update balls
+      for (let i = state.balls.length - 1; i >= 0; i--) {
+        const b = state.balls[i];
+        b.x += b.vx;
+        b.y += b.vy;
+
+        // Wall collisions
+        if (b.x - b.r < 0) {
+          b.x = b.r;
+          b.vx *= -1;
+          playTone(300, 0.04);
+        } else if (b.x + b.r > canvas.width) {
+          b.x = canvas.width - b.r;
+          b.vx *= -1;
+          playTone(300, 0.04);
+        }
+        if (b.y - b.r < 0) {
+          b.y = b.r;
+          b.vy *= -1;
+          playTone(320, 0.04);
+        }
+
+        // Paddle collision
+        if (
+          b.vy > 0 &&
+          b.y + b.r >= state.paddle.y &&
+          b.y - b.r <= state.paddle.y + state.paddle.h &&
+          b.x >= state.paddle.x &&
+          b.x <= state.paddle.x + state.paddle.w
+        ) {
+          const hitPos = (b.x - (state.paddle.x + state.paddle.w / 2)) / (state.paddle.w / 2);
+          const speed = Math.hypot(b.vx, b.vy);
+          const bounceAngle = hitPos * (Math.PI / 3);
+          b.vx = speed * Math.sin(bounceAngle);
+          b.vy = -Math.abs(speed * Math.cos(bounceAngle));
+          b.y = state.paddle.y - b.r;
+          playTone(440, 0.05);
+        }
+
+        // Brick collisions
+        for (let j = state.bricks.length - 1; j >= 0; j--) {
+          const br = state.bricks[j];
+          if (
+            b.x + b.r > br.x &&
+            b.x - b.r < br.x + br.w &&
+            b.y + b.r > br.y &&
+            b.y - b.r < br.y + br.h
+          ) {
+            if (!stealthActive) {
+              b.vy *= -1;
+            }
+            br.hp -= 1;
+            spawnParticles(br.x + br.w / 2, br.y + br.h / 2, br.color, 10);
+            if (br.hp <= 0) {
+              state.bricks.splice(j, 1);
+              state.score += Math.round(50 * state.combo);
+              state.combo = Math.min(5, +(state.combo + 0.1).toFixed(1));
+              maybeSpawnPowerup(br.x + br.w / 2, br.y + br.h / 2);
+              playTone(540 + state.combo * 40, 0.06);
+            } else {
+              playTone(380, 0.05);
+            }
+            break;
+          }
+        }
+
+        // Bottom out
+        if (b.y - b.r > canvas.height) {
+          state.balls.splice(i, 1);
+        }
+      }
+
+      if (state.balls.length === 0) {
+        state.lives -= 1;
+        state.combo = 1;
+        playTone(160, 0.22, "sawtooth", 0.08);
+        if (state.lives <= 0) {
+          state.running = false;
+          saveHighScore();
+          showOverlay(
+            "Shield Breached!",
+            `Final Score: ${state.score.toLocaleString()} pts (${state.alias}). Launch another mission to climb the @alias leaderboard.`,
+            "Play Again"
+          );
+        } else {
+          resetBalls();
+        }
+      }
+
+      // Level cleared
+      if (state.bricks.length === 0 && state.running) {
+        state.level += 1;
+        state.score += 300 * state.level;
+        playTone(760, 0.18, "sine", 0.08);
+        buildLevel(state.level);
+        resetBalls();
+      }
+
+      // Update powerups
+      for (let i = state.powerups.length - 1; i >= 0; i--) {
+        const pu = state.powerups[i];
+        pu.y += pu.vy;
+        if (
+          pu.y + pu.h >= state.paddle.y &&
+          pu.y <= state.paddle.y + state.paddle.h &&
+          pu.x + pu.w >= state.paddle.x &&
+          pu.x <= state.paddle.x + state.paddle.w
+        ) {
+          applyPowerup(pu);
+          state.powerups.splice(i, 1);
+        } else if (pu.y > canvas.height) {
+          state.powerups.splice(i, 1);
+        }
+      }
+
+      // Update particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 1;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      updateHud();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle background grid
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // Bricks
+      state.bricks.forEach((br) => {
+        ctx.fillStyle = br.color;
+        ctx.globalAlpha = br.hp === 2 ? 1 : 0.85;
+        ctx.beginPath();
+        ctx.roundRect(br.x, br.y, br.w, br.h, 5);
+        ctx.fill();
+        if (br.hp === 2) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      });
+
+      // Powerups
+      state.powerups.forEach((pu) => {
+        ctx.fillStyle = pu.color;
+        ctx.beginPath();
+        ctx.roundRect(pu.x, pu.y, pu.w, pu.h, 6);
+        ctx.fill();
+        ctx.fillStyle = pu.type === "STEALTH" ? "#ffffff" : "#050811";
+        ctx.font = "700 10px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pu.label, pu.x + pu.w / 2, pu.y + 13.5);
+      });
+      ctx.textAlign = "left";
+
+      // Paddle
+      const grad = ctx.createLinearGradient(state.paddle.x, 0, state.paddle.x + state.paddle.w, 0);
+      grad.addColorStop(0, "#38bdf8");
+      grad.addColorStop(1, "#818cf8");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(state.paddle.x, state.paddle.y, state.paddle.w, state.paddle.h, 7);
+      ctx.fill();
+
+      // Balls
+      const stealthActive = state.buffs.stealthUntil > performance.now();
+      state.balls.forEach((b) => {
+        ctx.fillStyle = stealthActive ? "#c084fc" : "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Particles
+      state.particles.forEach((p) => {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / 35);
+        ctx.fillRect(p.x, p.y, 3.5, 3.5);
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // Input listeners
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") state.keys.left = true;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") state.keys.right = true;
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") state.keys.left = false;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") state.keys.right = false;
+    });
+
+    function movePaddleToClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / rect.width) * canvas.width;
+      state.paddle.x = Math.max(8, Math.min(canvas.width - state.paddle.w - 8, relX - state.paddle.w / 2));
+    }
+
+    canvas.addEventListener("mousemove", (e) => movePaddleToClientX(e.clientX));
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) {
+        movePaddleToClientX(e.touches[0].clientX);
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    document.getElementById("startBtn").addEventListener("click", startNewGame);
+    document.getElementById("restartBtn").addEventListener("click", startNewGame);
+
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = "Sound: " + (soundEnabled ? "ON" : "OFF");
+    });
+
+    document.getElementById("saveAliasBtn").addEventListener("click", () => {
+      const raw = document.getElementById("aliasInput").value.trim();
+      if (!raw) return;
+      state.alias = raw.startsWith("@") ? raw : "@" + raw;
+      document.getElementById("aliasInput").value = state.alias;
+      localStorage.setItem("zano_bb_alias", state.alias);
+    });
+
+    buildLevel(1);
+    resetBalls();
+    renderLeaderboard();
+    updateHud();
+    loop();
+  </script>
+</body>
+</html>
